@@ -24,6 +24,17 @@ jobs:
           SNIP_BUILD: ${{ github.run_number }}
         run: macos/build-app.sh
 
+      - name: Smoke test (opens the editor and capture screen, saves screenshots)
+        run: |
+          perl -e 'alarm 120; exec @ARGV' macos/build/Snip.app/Contents/MacOS/Snip --demo "$PWD/demo" | tee demo.log
+          grep -q "SNIP-DEMO OK" demo.log
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Snip-macOS-screenshots
+          path: demo/
+
       - uses: actions/upload-artifact@v4
         with:
           name: Snip-macOS

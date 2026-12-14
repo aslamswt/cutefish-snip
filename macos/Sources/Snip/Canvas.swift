@@ -324,6 +324,11 @@ final class CanvasView: NSView, NSTextFieldDelegate {
 
     func cancelCrop() { tool = toolBeforeCrop }
 
+    func setCropDraft(_ r: CGRect) {
+        cropDraft = r.integral.intersection(CGRect(origin: .zero, size: base.size))
+        changed()
+    }
+
     func resetCrop() {
         cropDraft = CGRect(origin: .zero, size: base.size)
         changed()

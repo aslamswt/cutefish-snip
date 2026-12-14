@@ -191,6 +191,12 @@ final class OverlayView: NSView {
         needsDisplay = true
     }
 
+    /// Used by the demo to show a selection in progress.
+    func demoSelect(_ r: CGRect) {
+        selection = r
+        needsDisplay = true
+    }
+
     override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
     override func cursorUpdate(with event: NSEvent) { NSCursor.crosshair.set() }
 

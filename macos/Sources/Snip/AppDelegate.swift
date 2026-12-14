@@ -7,7 +7,7 @@ import UniformTypeIdentifiers
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
     private var hotKey: HotKey?
-    private var editor: EditorWindowController?
+    private(set) var editor: EditorWindowController?
     private var capture: CaptureSession?
     private var pendingOpen: [URL] = []
     private var launched = false
@@ -30,6 +30,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
 
         launched = true
+        if let dir = Demo.outputDir {
+            Task { @MainActor in await Demo.run(app: self, dir: dir) }
+            return
+        }
         if !pendingOpen.isEmpty {
             open(pendingOpen)
             pendingOpen = []
