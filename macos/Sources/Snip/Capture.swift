@@ -411,7 +411,7 @@ final class OverlayView: NSView {
 /// The dark floating bar at the bottom: cancel, the Snip badge, and the four modes.
 final class ModeBar: NSVisualEffectView {
     private weak var session: CaptureSession?
-    private var buttons: [(SnipMode, NSButton)] = []
+    private var buttons: [(SnipMode, IconLabelButton)] = []
 
     init(session: CaptureSession) {
         self.session = session
@@ -448,15 +448,15 @@ final class ModeBar: NSVisualEffectView {
         stack.setCustomSpacing(4, after: logo)
         stack.edgeInsets = NSEdgeInsets(top: 6, left: 10, bottom: 6, right: 6)
         for m in [SnipMode.full, .window, .rect, .freeform] {
-            let b = NSButton(title: m.title, image: symbol(m.symbol, 18), target: self, action: #selector(pick(_:)))
-            b.imagePosition = .imageAbove
-            b.isBordered = false
-            b.contentTintColor = .white
+            let b = IconLabelButton(title: m.title, image: symbol(m.symbol, 18), spacing: 4)
+            b.target = self
+            b.action = #selector(pick(_:))
+            b.iconView.contentTintColor = .white
             b.wantsLayer = true
             b.layer?.cornerRadius = 9
             b.translatesAutoresizingMaskIntoConstraints = false
             b.widthAnchor.constraint(equalToConstant: 86).isActive = true
-            b.heightAnchor.constraint(equalToConstant: 52).isActive = true
+            b.heightAnchor.constraint(equalToConstant: 56).isActive = true
             buttons.append((m, b))
             stack.addArrangedSubview(b)
             if m == .full { stack.addArrangedSubview(Self.divider()) }
@@ -489,14 +489,12 @@ final class ModeBar: NSVisualEffectView {
         for (m, b) in buttons {
             let on = m == session?.mode
             b.layer?.backgroundColor = on ? NSColor.systemBlue.cgColor : NSColor.clear.cgColor
-            b.attributedTitle = NSAttributedString(string: m.title, attributes: [
-                .font: NSFont.systemFont(ofSize: 11, weight: on ? .semibold : .regular),
-                .foregroundColor: NSColor.white.withAlphaComponent(on ? 1 : 0.8),
-            ])
+            b.textLabel.font = .systemFont(ofSize: 11, weight: on ? .semibold : .regular)
+            b.textLabel.textColor = NSColor.white.withAlphaComponent(on ? 1 : 0.8)
         }
     }
 
-    @objc private func pick(_ sender: NSButton) {
+    @objc private func pick(_ sender: IconLabelButton) {
         guard let m = buttons.first(where: { $0.1 === sender })?.0 else { return }
         session?.setMode(m)
     }

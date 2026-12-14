@@ -11,6 +11,9 @@ adds everything after the click.
 
 ![Snip editor with markup](docs/screenshots/editor-light.png)
 
+> **On a Mac?** There's a native macOS version too, with the same features and a ⌘⇧2 shortcut:
+> see **[Snip for macOS](macos/README.md)**.
+
 <table>
 <tr>
 <td width="50%"><img src="docs/screenshots/capture.png" alt="Snipping a region"><br><sub>Snipping a region — dark floating mode bar, live size readout</sub></td>

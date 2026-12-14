@@ -291,17 +291,43 @@ final class Keycap: NSView {
     }
 }
 
-final class TileButton: NSButton {
-    init(title: String, symbolName: String) {
-        super.init(frame: NSRect(x: 0, y: 0, width: 128, height: 92))
-        image = symbol(symbolName, 26)
-        imagePosition = .imageAbove
+/// A borderless button with its icon centred above its label.
+class IconLabelButton: NSButton {
+    let iconView = NSImageView()
+    let textLabel = NSTextField(labelWithString: "")
+
+    init(title: String, image: NSImage, spacing: CGFloat = 5) {
+        super.init(frame: .zero)
+        self.title = ""
         isBordered = false
-        contentTintColor = .controlAccentColor
-        attributedTitle = NSAttributedString(string: title, attributes: [
-            .font: NSFont.systemFont(ofSize: 12, weight: .medium),
-            .foregroundColor: NSColor.labelColor,
+        iconView.image = image
+        iconView.imageScaling = .scaleNone
+        textLabel.stringValue = title
+        textLabel.alignment = .center
+        let stack = NSStackView(views: [iconView, textLabel])
+        stack.orientation = .vertical
+        stack.alignment = .centerX
+        stack.spacing = spacing
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor),
         ])
+    }
+
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    /// Clicks on the icon or label belong to the button.
+    override func hitTest(_ point: NSPoint) -> NSView? { frame.contains(point) ? self : nil }
+}
+
+final class TileButton: IconLabelButton {
+    init(title: String, symbolName: String) {
+        super.init(title: title, image: symbol(symbolName, 26), spacing: 10)
+        iconView.contentTintColor = .controlAccentColor
+        textLabel.font = .systemFont(ofSize: 12, weight: .medium)
+        textLabel.textColor = .labelColor
         translatesAutoresizingMaskIntoConstraints = false
         widthAnchor.constraint(equalToConstant: 128).isActive = true
         heightAnchor.constraint(equalToConstant: 92).isActive = true
@@ -315,7 +341,6 @@ final class TileButton: NSButton {
         p.fill()
         NSColor.separatorColor.setStroke()
         p.stroke()
-        super.draw(dirtyRect)
     }
 }
 
