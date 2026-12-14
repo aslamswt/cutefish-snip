@@ -5,6 +5,19 @@ It lives in the menu bar (✂︎) and snips with **⌘⇧2** from anywhere.
 
 ![Snip for macOS](../docs/screenshots/mac-editor-light.png)
 
+<table>
+<tr>
+<td width="50%"><img src="../docs/screenshots/mac-capture.png" alt="Snipping an area"><br><sub>Snipping an area: frozen screen, size readout, mode bar</sub></td>
+<td width="50%"><img src="../docs/screenshots/mac-editor-dark.png" alt="Dark appearance"><br><sub>Follows the system light/dark appearance</sub></td>
+</tr>
+<tr>
+<td width="50%"><img src="../docs/screenshots/mac-crop.png" alt="Crop"><br><sub>Crop with handles and thirds guides</sub></td>
+<td width="50%"><img src="../docs/screenshots/mac-start.png" alt="Start page"><br><sub>Start page</sub></td>
+</tr>
+</table>
+
+*Screenshots are taken automatically on GitHub's Mac build servers with a fictional sample dashboard.*
+
 ## What it adds to the built-in macOS screenshot tool
 
 macOS already snips with ⌘⇧3/4/5 and lets you mark up the thumbnail. Snip adds:
