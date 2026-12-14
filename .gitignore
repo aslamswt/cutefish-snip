@@ -1,2 +1,5 @@
 build/
 *.o
+macos/.build/
+macos/build/
+macos/.swiftpm/
