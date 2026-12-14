@@ -220,6 +220,34 @@ static void clean_screen(cairo_surface_t *shot, GdkRectangle keep, double dim)
     cairo_surface_mark_dirty(shot);
 }
 
+/* TRUE if a window that isn't ours sits above the window titled `ours`. */
+static gboolean foreign_on_top(const char *ours)
+{
+    GDBusConnection *bus = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, NULL);
+    GVariant *ret = g_dbus_connection_call_sync(bus, "org.cutefish.WindowDebug1", "/org/cutefish/WindowDebug1",
+        "org.cutefish.WindowDebug1", "ListWindows", NULL, G_VARIANT_TYPE("(s)"), 0, 2000, NULL, NULL);
+    if (!ret) return TRUE;
+    const char *json;
+    g_variant_get(ret, "(&s)", &json);
+    JsonParser *p = json_parser_new();
+    gboolean seen = FALSE, foreign = FALSE;
+    if (json_parser_load_from_data(p, json, -1, NULL)) {
+        JsonArray *a = json_node_get_array(json_parser_get_root(p));
+        for (guint i = 0; i < json_array_get_length(a); i++) {   /* bottom to top */
+            JsonObject *o = json_array_get_object_element(a, i);
+            if (!json_object_get_boolean_member(o, "visible")) continue;
+            const char *app = json_object_get_string_member(o, "appId");
+            const char *title = json_object_get_string_member(o, "title");
+            if (g_strcmp0(title, ours) == 0) { seen = TRUE; foreign = FALSE; continue; }
+            if (!app || !*app || g_str_has_prefix(app, "demo-") || g_str_has_prefix(app, "org.cutefish.Snip")) continue;
+            if (seen) foreign = TRUE;
+        }
+    }
+    g_object_unref(p);
+    g_variant_unref(ret);
+    return !seen || foreign;
+}
+
 static void save_crop(cairo_surface_t *shot, GdkRectangle r, int margin, const char *out)
 {
     int W = cairo_image_surface_get_width(shot), H = cairo_image_surface_get_height(shot);

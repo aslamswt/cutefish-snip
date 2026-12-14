@@ -575,6 +575,16 @@ static GtkWidget *build_toolbar(Output *o)
     gtk_widget_set_can_focus(close, FALSE);
     g_signal_connect(close, "clicked", G_CALLBACK(on_close_clicked), NULL);
     gtk_box_pack_start(GTK_BOX(box), close, FALSE, FALSE, 0);
+
+    /* Snip's own badge, so this bar is never mistaken for the shell's capture tool */
+    GtkWidget *brand = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 7);
+    gtk_style_context_add_class(gtk_widget_get_style_context(brand), "snip-hud-brand");
+    gtk_widget_set_valign(brand, GTK_ALIGN_CENTER);
+    GtkWidget *logo = gtk_image_new_from_icon_name("cutefish-snip", GTK_ICON_SIZE_LARGE_TOOLBAR);
+    gtk_image_set_pixel_size(GTK_IMAGE(logo), 26);
+    gtk_box_pack_start(GTK_BOX(brand), logo, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(brand), gtk_label_new("Snip"), FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), brand, FALSE, FALSE, 0);
     gtk_box_pack_start(GTK_BOX(box), gtk_separator_new(GTK_ORIENTATION_VERTICAL), FALSE, FALSE, 0);
 
     /* Same order as macOS: whole screen, window, selection (+ freeform). */

@@ -27,7 +27,18 @@ static gboolean next(gpointer d)
     GdkEventButton e = {0};
     GdkEventMotion m = {0};
     switch (step++) {
-    case 0: snip_capture_start(app, SNIP_RECT, done_cb, NULL); break;
+    case 0: {
+        /* only start when our demo windows are on top of everything else */
+        if (foreign_on_top("Northwind Analytics")) {
+            g_print("another window is on top; raising demo windows\n");
+            for (GList *l = gtk_window_list_toplevels(); l; l = l->next) gtk_window_present(l->data);
+            step--;
+            return G_SOURCE_CONTINUE;
+        }
+        snip_settings()->mode = SNIP_RECT;
+        snip_capture_start(app, SNIP_RECT, done_cb, NULL);
+        break;
+    }
     case 1: /* start a selection over the chart, keep the button held */
         e.type = GDK_BUTTON_PRESS; e.button = 1; e.x = 640; e.y = 420;
         on_press(o->area, &e, o);
@@ -41,6 +52,10 @@ static gboolean next(gpointer d)
         return G_SOURCE_CONTINUE;
     case 2: return G_SOURCE_CONTINUE;   /* let the shell's capture notice fade */
     case 3: {
+        if (foreign_on_top("Northwind Analytics")) {
+            g_printerr("another window covered the demo; no screenshot written\n");
+            finish(NULL); step = 99; return G_SOURCE_CONTINUE;
+        }
         cairo_surface_t *s = grab_screen();
         /* keep the window and the mode bar; cover the real panels */
         clean_screen(s, (GdkRectangle){0, 0, 1, 1}, 0.38);
@@ -50,7 +65,7 @@ static gboolean next(gpointer d)
             cairo_rectangle(cr, 0, 34, 1090, 735);                  /* sample window */
             cairo_rectangle(cr, 630, 410, 540, 390);                /* selection + size pill */
             cairo_rectangle(cr, 830, 48, 260, 40);                  /* hint pill */
-            cairo_rectangle(cr, 744, 960, 432, 61);                 /* mode bar */
+            cairo_rectangle(cr, 700, 960, 520, 61);                 /* mode bar */
             cairo_fill(cr); cairo_destroy(cr); cairo_surface_destroy(again); }
         g_autofree char *out = g_build_filename(outdir, "capture.png", NULL);
         save_crop(s, (GdkRectangle){0, 0, 1920, 1080}, 0, out);
