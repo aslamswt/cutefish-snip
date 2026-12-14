@@ -1,0 +1,30 @@
+[Desktop Entry]
+Type=Application
+Name=Snip
+GenericName=Snipping Tool
+Comment=Snip part of the screen, then crop, draw, highlight, add text or redact it
+Exec=@BIN@/cutefish-snip %F
+Icon=cutefish-snip
+Terminal=false
+Categories=Utility;Graphics;
+Keywords=screenshot;snip;snipping;capture;annotate;crop;markup;print screen;
+MimeType=image/png;image/jpeg;image/bmp;
+StartupNotify=false
+DBusActivatable=false
+Actions=new-snip;window-snip;full-snip;record;
+
+[Desktop Action new-snip]
+Name=New snip
+Exec=@BIN@/cutefish-snip --snip
+
+[Desktop Action window-snip]
+Name=Snip a window
+Exec=@BIN@/cutefish-snip --snip --mode window
+
+[Desktop Action full-snip]
+Name=Snip the full screen
+Exec=@BIN@/cutefish-snip --snip --mode full
+
+[Desktop Action record]
+Name=Record the screen
+Exec=@BIN@/cutefish-snip --record
