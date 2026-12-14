@@ -70,7 +70,7 @@ func imageType(for url: URL) -> UTType {
     }
 }
 
-func encode(_ image: CGImage, as type: UTType) -> Data? {
+func encodeImage(_ image: CGImage, as type: UTType) -> Data? {
     let img = (type == .jpeg || type == .heic) ? flatten(image) : image
     let data = NSMutableData()
     guard let dest = CGImageDestinationCreateWithData(data, type.identifier as CFString, 1, nil) else { return nil }
@@ -110,7 +110,7 @@ func saveSnip(_ image: CGImage) throws -> URL {
         url = dir.appendingPathComponent(snipFileName(" (\(n))"))
         n += 1
     }
-    guard let data = encode(image, as: .png) else { throw CocoaError(.fileWriteUnknown) }
+    guard let data = encodeImage(image, as: .png) else { throw CocoaError(.fileWriteUnknown) }
     try data.write(to: url)
     return url
 }

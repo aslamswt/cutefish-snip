@@ -181,18 +181,19 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSTool
         toast.text = text
         toastGeneration += 1
         let generation = toastGeneration
-        NSAnimationContext.runAnimationGroup { ctx in
-            ctx.duration = 0.18
-            toast.animator().alphaValue = 1
-        }
+        fadeToast(to: 1, duration: 0.18)
         Task { @MainActor [weak self] in
             try? await Task.sleep(for: .seconds(1.8))
             guard let self, generation == self.toastGeneration else { return }
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0.35
-                self.toast.animator().alphaValue = 0
-            }
+            self.fadeToast(to: 0, duration: 0.35)
         }
+    }
+
+    private func fadeToast(to alpha: CGFloat, duration: TimeInterval) {
+        NSAnimationContext.runAnimationGroup({ ctx in
+            ctx.duration = duration
+            toast.animator().alphaValue = alpha
+        }, completionHandler: nil)
     }
 
     // MARK: toolbar
@@ -335,7 +336,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSTool
         panel.canSelectHiddenExtension = true
         let write: (URL) -> Bool = { [weak self] url in
             guard let self, let c = self.canvas, let img = c.rendered(),
-                  let data = encode(img, as: imageType(for: url)) else { return false }
+                  let data = encodeImage(img, as: imageType(for: url)) else { return false }
             do {
                 try data.write(to: url)
             } catch {
@@ -362,7 +363,7 @@ final class EditorWindowController: NSWindowController, NSWindowDelegate, NSTool
     /// Writes edits back to the file the snip came from (auto-save or Save As).
     func flush() {
         guard let c = canvas, let url = savedURL, c.isDirty, let img = c.rendered(),
-              let data = encode(img, as: imageType(for: url)) else { return }
+              let data = encodeImage(img, as: imageType(for: url)) else { return }
         if (try? data.write(to: url)) != nil { c.savedIndex = c.index }
     }
 
